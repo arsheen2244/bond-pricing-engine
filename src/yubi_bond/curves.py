@@ -54,9 +54,6 @@ class Interp(str, Enum):
             raise InvalidCurve(f"unknown interpolation {s!r}; known: {[i.value for i in cls]}") from None
 
 
-# ---------------------------------------------------------------- generic interpolation math
-
-
 def spline_second_derivatives(xs: Sequence[Any], ys: Sequence[Any]) -> list[Any]:
     """Natural cubic spline: solve the tridiagonal system for M_i = z''(x_i), M_0 = M_n = 0.
 
@@ -67,17 +64,16 @@ def spline_second_derivatives(xs: Sequence[Any], ys: Sequence[Any]) -> list[Any]
     if n < 3:
         return [zero] * n
     h = [xs[i + 1] - xs[i] for i in range(n - 1)]
-    # rows i = 1..n-2: h[i-1] M[i-1] + 2(h[i-1]+h[i]) M[i] + h[i] M[i+1] = 6 (d[i] - d[i-1])
     d = [(ys[i + 1] - ys[i]) / h[i] for i in range(n - 1)]
     diag = [2 * (h[i - 1] + h[i]) for i in range(1, n - 1)]
     rhs = [6 * (d[i] - d[i - 1]) for i in range(1, n - 1)]
-    for k in range(1, len(diag)):  # forward elimination
+    for k in range(1, len(diag)):
         w = h[k] / diag[k - 1]
         diag[k] = diag[k] - w * h[k]
         rhs[k] = rhs[k] - w * rhs[k - 1]
     m = [zero] * len(diag)
     m[-1] = rhs[-1] / diag[-1]
-    for k in range(len(diag) - 2, -1, -1):  # back substitution
+    for k in range(len(diag) - 2, -1, -1):
         m[k] = (rhs[k] - h[k + 1] * m[k + 1]) / diag[k]
     return [zero, *m, zero]
 
@@ -97,9 +93,6 @@ def interp_zero(xs: Sequence[Any], ys: Sequence[Any], ms: Sequence[Any], kind: I
         return (ys[i] * xs[i] * (1 - w) + ys[i + 1] * xs[i + 1] * w) / t
     a = 1 - w
     return ys[i] * a + ys[i + 1] * w + ((a * a * a - a) * ms[i] + (w * w * w - w) * ms[i + 1]) * h * h / 6
-
-
-# ---------------------------------------------------------------- the curve
 
 
 def _d(x: Any, what: str) -> Decimal:
@@ -163,7 +156,6 @@ class ZeroCurve:
                 rates.append(-df.ln() / t)
         return cls(tuple(times), tuple(rates), Interp.parse(interp))
 
-    # ---- Decimal (oracle) evaluation
     @cached_property
     def _m_dec(self) -> list[Decimal]:
         with localcontext(CTX):
@@ -179,7 +171,6 @@ class ZeroCurve:
             td = dec(t) if not isinstance(t, Decimal) else t
             return (-self.zero_rate(td) * td).exp()
 
-    # ---- float (fast) evaluation
     @cached_property
     def _float(self) -> tuple[list[float], list[float], list[float]]:
         xs = [float(t) for t in self.times]
@@ -224,9 +215,6 @@ def curve_from_dict(d: Mapping[str, Any]) -> ZeroCurve:
         pts = [tuple(p) for p in d["par_yields"]]
         return ZeroCurve.from_par_yields([p[0] for p in pts], [p[1] for p in pts], int(d.get("freq", 2)), interp)
     raise InvalidCurve("curve needs 'pillars' or 'par_yields'")
-
-
-# ---------------------------------------------------------------- pricing against a curve
 
 
 def curve_times(pi: PricingInput) -> tuple[Fraction, ...]:

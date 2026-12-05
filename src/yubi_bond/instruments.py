@@ -24,8 +24,8 @@ VALID_FREQUENCIES = (0, 1, 2, 4, 12)
 
 
 class CouponMode(str, Enum):
-    FIXED = "FIXED"  # regular periods pay exactly rate/f; day count used for accrued and stubs
-    DAYCOUNT = "DAYCOUNT"  # every period pays rate * YF(start, end) (e.g. ACT/365 actual-day coupons)
+    FIXED = "FIXED"
+    DAYCOUNT = "DAYCOUNT"
 
     @classmethod
     def parse(cls, s: str | CouponMode) -> CouponMode:
@@ -68,22 +68,22 @@ def _pairs(v: Any, what: str) -> tuple[tuple[date, Decimal], ...]:
 class TermSheet:
     issue_date: date
     maturity_date: date
-    coupon_rate: Decimal  # annual decimal, 0.0725 = 7.25%
-    frequency: int = 2  # coupons per year; 0 = zero coupon
+    coupon_rate: Decimal
+    frequency: int = 2
     day_count: DayCount = DayCount.ACT_ACT_ICMA
     calendar: str = "WEEKENDS"
     business_day: BusinessDay = BusinessDay.FOLLOWING
     stub: Stub = Stub.SHORT_FIRST
     eom: bool = True
     coupon_mode: CouponMode = CouponMode.FIXED
-    redemption: Decimal = Decimal(100)  # per 100 face
-    ex_coupon_days: int = 0  # calendar days before the coupon date
-    settlement_days: int = 0  # T+n business days
-    compounding: int = 0  # yield compounding per year; 0 = use frequency (1 for zeros)
-    coupon_steps: tuple[tuple[date, Decimal], ...] = field(default=())  # (from date, new rate)
-    amortization: tuple[tuple[date, Decimal], ...] = field(default=())  # (date, face redeemed per 100)
-    calls: tuple[tuple[date, Decimal], ...] = field(default=())  # (date, call price per 100)
-    puts: tuple[tuple[date, Decimal], ...] = field(default=())  # (date, put price per 100)
+    redemption: Decimal = Decimal(100)
+    ex_coupon_days: int = 0
+    settlement_days: int = 0
+    compounding: int = 0
+    coupon_steps: tuple[tuple[date, Decimal], ...] = field(default=())
+    amortization: tuple[tuple[date, Decimal], ...] = field(default=())
+    calls: tuple[tuple[date, Decimal], ...] = field(default=())
+    puts: tuple[tuple[date, Decimal], ...] = field(default=())
 
     def __post_init__(self) -> None:
         self.validate()
@@ -127,7 +127,7 @@ class TermSheet:
         for _, px in (*self.calls, *self.puts):
             if px <= 0:
                 raise InvalidTermSheet("call/put prices must be positive")
-        get_calendar(self.calendar)  # raises UnknownCalendar
+        get_calendar(self.calendar)
 
     def with_(self, **kw: Any) -> TermSheet:
         return replace(self, **kw)

@@ -58,9 +58,9 @@ def _ram_gb() -> float | None:
 
         m = MemStatus()
         m.dwLength = ctypes.sizeof(MemStatus)
-        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))  # type: ignore[attr-defined]
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
         return round(m.ullTotalPhys / 2**30, 1)
-    except Exception:  # noqa: BLE001 - informational only
+    except Exception:
         return None
 
 
@@ -70,7 +70,7 @@ def _pct(samples_ns: list[int]) -> dict[str, float]:
             "p99_us": float(np.percentile(a, 99)), "runs": len(samples_ns)}
 
 
-def _time_runs(fn, runs: int) -> dict[str, float]:  # noqa: ANN001
+def _time_runs(fn, runs: int) -> dict[str, float]:
     for _ in range(min(200, runs)):
         fn()
     out = []

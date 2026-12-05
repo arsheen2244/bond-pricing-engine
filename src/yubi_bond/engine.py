@@ -26,7 +26,6 @@ def _fast_one(ts: TermSheet, settle: date, *, yield_: float | None, clean: float
     """Single bond: scalar float path (no NumPy call overhead); vectorized solver as fallback."""
     times, amounts, f, acc = _float_flows(ts, settle)
     if yield_ is None:
-        # same typed errors as the oracle, never a silent NaN
         if not clean > 0:
             raise InvalidPrice(f"clean price {clean} must be positive")
         if not clean + acc > 0:
@@ -44,7 +43,7 @@ def _fast_one(ts: TermSheet, settle: date, *, yield_: float | None, clean: float
     return fast.scalar_analytics(times, amounts, f, acc, yield_)
 
 
-def _oracle_one(pi, *, yield_: Any, clean: Any) -> dict[str, float]:  # noqa: ANN001
+def _oracle_one(pi, *, yield_: Any, clean: Any) -> dict[str, float]:
     r = oracle.analytics(pi, yield_) if yield_ is not None else oracle.price_and_greeks_from_clean(pi, clean)
     return {
         "yield": float(r.yield_), "dirty": float(r.dirty), "clean": float(r.clean), "accrued": float(r.accrued),
@@ -94,7 +93,7 @@ def price(
                         clean=None if clean is None else float(clean))
     res["settlement"] = settle.isoformat()
     res["ex_coupon"] = pi.ex_coupon
-    res["elasticity"] = -res["yield"] * res["modified"]  # d ln P / d ln y
+    res["elasticity"] = -res["yield"] * res["modified"]
     if ts.calls or ts.puts:
         hz = horizon_yields(ts, settle, res["clean"])
         res.update(yield_to_call=hz["calls"], yield_to_put=hz["puts"])

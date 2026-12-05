@@ -24,11 +24,11 @@ F64 = np.float64
 
 @dataclass
 class Batch:
-    times: np.ndarray  # (W, N) periods from settlement
-    amounts: np.ndarray  # (W, N) per 100 face
-    freq: np.ndarray  # (N,) compounding frequency
-    accrued: np.ndarray  # (N,)
-    count: np.ndarray  # (N,) number of real cash flows
+    times: np.ndarray
+    amounts: np.ndarray
+    freq: np.ndarray
+    accrued: np.ndarray
+    count: np.ndarray
 
     @property
     def n(self) -> int:
@@ -81,9 +81,6 @@ def width_buckets(counts: Sequence[int]) -> list[list[int]]:
     for i, c in enumerate(counts):
         groups.setdefault(max(8, 1 << max(0, int(c) - 1).bit_length()), []).append(i)
     return [groups[k] for k in sorted(groups)]
-
-
-# ---- scalar path: same formulas, plain floats; for single-bond latency (no NumPy call overhead)
 
 
 def scalar_analytics(times: Sequence[float], amounts: Sequence[float], f: float, accrued: float,

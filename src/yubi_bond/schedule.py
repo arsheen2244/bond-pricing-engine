@@ -25,9 +25,9 @@ def actual_days(a: date, b: date) -> int:
 
 
 class Stub(str, Enum):
-    SHORT_FIRST = "SHORT_FIRST"  # backward from maturity (market default)
+    SHORT_FIRST = "SHORT_FIRST"
     LONG_FIRST = "LONG_FIRST"
-    SHORT_LAST = "SHORT_LAST"  # forward from issue
+    SHORT_LAST = "SHORT_LAST"
     LONG_LAST = "LONG_LAST"
 
     @classmethod
@@ -89,8 +89,8 @@ class Schedule:
     """Unadjusted accrual dates ``dates[0] = effective ... dates[-1] = maturity``."""
 
     dates: tuple[date, ...]
-    grid: QuasiGrid | None  # None for zero-coupon bonds
-    regular: tuple[bool, ...]  # regular[i] is True if period i spans exactly one grid step
+    grid: QuasiGrid | None
+    regular: tuple[bool, ...]
 
     @property
     def periods(self) -> list[tuple[date, date]]:
@@ -136,7 +136,6 @@ def generate_schedule(effective: date, maturity: date, months: int, stub: Stub, 
         if has_stub and stub is Stub.LONG_LAST and len(out) > 2:
             del out[-2]
     dates = tuple(out)
-    # Every period is exactly one grid step except the stub (first when backward, last when forward).
     regular = [True] * (len(dates) - 1)
     if has_stub:
         regular[0 if stub.backward else -1] = False

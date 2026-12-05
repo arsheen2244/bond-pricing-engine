@@ -1,10 +1,7 @@
-# Direct dependencies. Run `make lock` to regenerate requirements.lock (pinned + hashed).
 numpy
 orjson
-# API + UI
 fastapi
 uvicorn
-# test / lint
 pytest
 hypothesis
 httpx2

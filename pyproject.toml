@@ -16,4 +16,4 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]
-ignore = ["E741", "UP042"]  # UP042: keep (str, Enum) so values print plainly
+ignore = ["E741", "UP042"]

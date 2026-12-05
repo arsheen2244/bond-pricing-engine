@@ -11,7 +11,7 @@ import numpy as np
 from yubi_bond.parity import parity_report
 
 N = int(os.environ.get("PARITY_N", "400"))
-PRICE_TOL = 1e-9  # per 100 face
+PRICE_TOL = 1e-9
 YIELD_TOL = 1e-10
 
 

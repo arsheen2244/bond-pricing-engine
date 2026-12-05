@@ -26,7 +26,7 @@ import numpy as np
 
 from .errors import InvalidDemandData
 
-Z95 = 1.959963984540054  # two-sided 95% normal quantile
+Z95 = 1.959963984540054
 
 
 def yield_elasticity(yield_: float, modified_duration: float) -> float:
@@ -43,9 +43,9 @@ class DemandFit:
     log_a: float
     r_squared: float
     marginal_cost: float | None
-    optimal_price: float | None  # profit-maximizing quote, None if eps >= -1 or no cost given
+    optimal_price: float | None
     optimal_price_ci95: tuple[float, float] | None
-    optimal_markup_bp: float | None  # (P* / c - 1) in basis points
+    optimal_markup_bp: float | None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -86,7 +86,6 @@ def fit_demand(prices: Any, quantities: Any, marginal_cost: float | None = None)
     p_star = optimal_quote(eps, marginal_cost) if marginal_cost is not None else None
     p_ci = None
     if p_star is not None and ci[1] < -1:
-        # P*(eps) is increasing in eps (dP*/deps = c / (1 + eps)^2 > 0), so the CI maps endpoint-wise
         p_ci = (optimal_quote(ci[0], marginal_cost), optimal_quote(ci[1], marginal_cost))
     markup = None if p_star is None else (p_star / marginal_cost - 1) * 1e4
     return DemandFit(n, eps, se, ci, log_a, r2, marginal_cost, p_star, p_ci, markup)

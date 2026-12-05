@@ -1,4 +1,3 @@
-# Yubi Challenge P1: bond pricing engine. `make help` lists targets.
 PY ?= python
 IMAGE ?= yubi-bond:latest
 export PYTHONPATH := src

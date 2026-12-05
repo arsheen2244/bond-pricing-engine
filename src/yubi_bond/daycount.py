@@ -14,15 +14,15 @@ from typing import TYPE_CHECKING
 from .dates import is_eom, is_last_of_feb, is_leap
 from .errors import UnknownDayCount
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from .schedule import QuasiGrid
 
 
 class DayCount(str, Enum):
-    THIRTY_360_BOND = "30/360"  # ISDA 4.16(f), "Bond Basis"
-    THIRTY_360_US = "30/360 US"  # SIA / NASD, with the end-of-February rules
-    THIRTY_E_360 = "30E/360"  # ISDA 4.16(g), "Eurobond Basis"
-    THIRTY_E_360_ISDA = "30E/360 ISDA"  # ISDA 4.16(h)
+    THIRTY_360_BOND = "30/360"
+    THIRTY_360_US = "30/360 US"
+    THIRTY_E_360 = "30E/360"
+    THIRTY_E_360_ISDA = "30E/360 ISDA"
     ACT_360 = "ACT/360"
     ACT_365F = "ACT/365F"
     ACT_ACT_ISDA = "ACT/ACT ISDA"
@@ -104,7 +104,7 @@ def days_30_360(conv: DayCount, a: date, b: date, maturity: date | None = None) 
             d1 = 30
         if is_eom(b) and not (maturity is not None and b == maturity and b.month == 2):
             d2 = 30
-    else:  # pragma: no cover - guarded by callers
+    else:
         raise UnknownDayCount(f"{conv} is not a 30/360 convention")
     return _thirty(a.year, a.month, d1, b.year, b.month, d2)
 

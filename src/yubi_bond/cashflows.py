@@ -37,11 +37,11 @@ def frac(x: object) -> Fraction:
 class Period:
     acc_start: date
     acc_end: date
-    pay_date: date  # business-day adjusted
+    pay_date: date
     rate: Fraction
-    notional: Fraction  # outstanding face at period start, per 100 original
-    coupon: Fraction  # coupon amount paid at acc_end
-    principal: Fraction  # principal cash paid at acc_end (scheduled amortization / redemption)
+    notional: Fraction
+    coupon: Fraction
+    principal: Fraction
     regular: bool
 
 
@@ -50,7 +50,7 @@ class BondStructure:
     term_sheet: TermSheet
     schedule: Schedule
     periods: tuple[Period, ...]
-    time_grid: QuasiGrid  # compounding grid for discount times
+    time_grid: QuasiGrid
 
 
 @dataclass(frozen=True)
@@ -58,7 +58,7 @@ class PricingInput:
     """Everything an engine needs; times in compounding periods, amounts per 100 face."""
 
     settlement: date
-    dates: tuple[date, ...]  # unadjusted cash-flow dates (> settlement)
+    dates: tuple[date, ...]
     times: tuple[Fraction, ...]
     amounts: tuple[Fraction, ...]
     compounding: int
@@ -74,13 +74,13 @@ def _rate_at(ts: TermSheet, d: date) -> Fraction:
     return rate
 
 
-def _yf_fn(ts: TermSheet, sched: Schedule):  # noqa: ANN202
+def _yf_fn(ts: TermSheet, sched: Schedule):
     return partial(
         year_fraction, ts.day_count, grid=sched.grid, frequency=ts.frequency, maturity=ts.maturity_date
     )
 
 
-def _days_fn(ts: TermSheet):  # noqa: ANN202
+def _days_fn(ts: TermSheet):
     return partial(day_count_days, ts.day_count, maturity=ts.maturity_date)
 
 
@@ -111,7 +111,6 @@ def build_structure(ts: TermSheet) -> BondStructure:
             coupon = regular_cpn[key]
         else:
             coupon = outstanding * rate * yf(s, e)
-        # final redemption at the redemption price; scheduled amortization otherwise
         principal = outstanding * redemption / HUNDRED if e == ts.maturity_date else amort.get(e, ZERO)
         periods.append(Period(s, e, cal.adjust(e, ts.business_day), rate, outstanding, coupon, principal,
                               sched.regular[i]))
@@ -169,7 +168,7 @@ def pricing_input(
         p = st.periods[j]
         coupon = ZERO if (j == idx and ex) else p.coupon
         if horizon is not None and p.acc_end >= end:
-            if p.acc_end > end:  # redeemed inside the period: pay accrued coupon to horizon
+            if p.acc_end > end:
                 coupon = ZERO if p.rate == 0 else p.notional * p.rate * yf(p.acc_start, end)
             hp = horizon_price if horizon_price is not None else HUNDRED
             dates.append(end)

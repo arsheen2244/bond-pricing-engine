@@ -34,7 +34,6 @@ def test_textbook_10y_5pct_at_6pct():
     ts = TermSheet(D(2020, 1, 15), D(2030, 1, 15), Decimal("0.05"), 2)
     r = price(ts, D(2020, 1, 15), yield_="0.06", engine="oracle")
     assert round(r["clean"], 4) == 92.5613
-    # settlement on a coupon date: 20 coupons left, next one a full period away, accrued = 0
     exact = annuity_price(Decimal("0.05"), Decimal("0.06"), 2, 20, Decimal(1))
     assert abs(Decimal(repr(r["clean"])) - exact) < Decimal("1e-12")
 
@@ -53,7 +52,7 @@ def test_par_bond_on_coupon_date_is_exactly_100(dc, f):
 
 def test_between_coupon_dates_matches_closed_form_icma():
     ts = TermSheet(D(2020, 1, 15), D(2030, 1, 15), Decimal("0.05"), 2, DayCount.ACT_ACT_ICMA)
-    settle = D(2024, 3, 1)  # 46 days into a 182-day period
+    settle = D(2024, 3, 1)
     with localcontext() as ctx:
         ctx.prec = 50
         w = Decimal(136) / Decimal(182)
@@ -77,7 +76,7 @@ def test_zero_coupon_closed_form(comp):
 
 def test_zero_coupon_fractional_period():
     ts = TermSheet(D(2024, 1, 1), D(2027, 1, 1), Decimal(0), 0, DayCount.ACT_ACT_ISDA, compounding=1)
-    settle = D(2024, 7, 1)  # 184 days before 1-Jan-2025 in a 366-day quasi period
+    settle = D(2024, 7, 1)
     with localcontext() as ctx:
         ctx.prec = 50
         t = 2 + Decimal(184) / 366

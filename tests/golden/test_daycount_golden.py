@@ -15,7 +15,6 @@ from yubi_bond.errors import UnknownDayCount
 from yubi_bond.schedule import QuasiGrid
 
 D = date
-# (d1, d2, Bond Basis, 30/360 US, 30E/360, 30E/360 ISDA [d2 not maturity])
 THIRTY_VECTORS = [
     (D(2007, 1, 15), D(2007, 1, 30), 15, 15, 15, 15),
     (D(2007, 1, 15), D(2007, 2, 15), 30, 30, 30, 30),
@@ -58,18 +57,13 @@ def test_30e_360_isda_february_maturity_not_adjusted():
     assert days_30_360(DayCount.THIRTY_E_360_ISDA, D(2008, 8, 31), mat, maturity=D(2010, 1, 1)) == 180
 
 
-# ISDA "EMU and Market Conventions" examples: (start, end, grid anchor, months, eom, freq, ISDA, ICMA)
 ACT_ACT_EXAMPLES = [
-    # 1. Regular semi-annual period
     (D(2003, 11, 1), D(2004, 5, 1), D(2004, 5, 1), 6, False, 2,
      Fraction(61, 365) + Fraction(121, 366), Fraction(1, 2), "0.49772438056", "0.50000000000"),
-    # 2. Short first period, annual, regular date 1-Jul
     (D(1999, 2, 1), D(1999, 7, 1), D(1999, 7, 1), 12, False, 1,
      Fraction(150, 365), Fraction(150, 365), "0.41095890410", "0.41095890410"),
-    # 3. Long first period, semi-annual, regular dates 15-Jan / 15-Jul
     (D(2002, 8, 15), D(2003, 7, 15), D(2003, 7, 15), 6, False, 2,
      Fraction(334, 365), (Fraction(153, 184) + 1) / 2, "0.91506849315", "0.91576086957"),
-    # 4. Long final period, quarterly, end-of-month roll from 30-Nov
     (D(1999, 11, 30), D(2000, 4, 30), D(1999, 11, 30), 3, True, 4,
      Fraction(32, 365) + Fraction(120, 366), Fraction(91, 364) + Fraction(61, 368),
      "0.41554008534", "0.41576086957"),
@@ -81,7 +75,6 @@ def test_act_act_isda_and_icma(a, b, anchor, months, eom, f, isda, icma, isda_pu
     assert year_fraction(DayCount.ACT_ACT_ISDA, a, b) == isda
     grid = QuasiGrid(anchor, months, eom)
     assert year_fraction(DayCount.ACT_ACT_ICMA, a, b, grid=grid, frequency=f) == icma
-    # exact rationals above are the golden values; published decimals are quoted to 11 dp
     assert abs(float(isda) - float(isda_pub)) <= 1e-11
     assert abs(float(icma) - float(icma_pub)) <= 1e-11
 
@@ -93,7 +86,6 @@ def test_act_fixed():
 
 def test_act_act_isda_multi_year_and_leap():
     yf = year_fraction(DayCount.ACT_ACT_ISDA, D(2023, 7, 1), D(2026, 3, 1))
-    # 2023 part (184/365) + full 2024 and 2025 + 2026 part (59/365)
     assert yf == Fraction(184, 365) + 2 + Fraction(59, 365)
     assert year_fraction(DayCount.ACT_ACT_ISDA, D(2024, 1, 1), D(2025, 1, 1)) == 1
 

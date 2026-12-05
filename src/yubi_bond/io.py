@@ -92,7 +92,7 @@ def generate_sample(n: int, seed: int = 20261204) -> list[dict[str, Any]]:
         tenor = rng.choice([1, 2, 3, 5, 5, 7, 10, 10, 15, 20, 30, 40]) if rng.random() > 0.01 else 100
         maturity = add_months(issue, 12 * tenor)
         if rng.random() < 0.3:
-            maturity += timedelta(days=rng.randrange(1, 120))  # forces a stub
+            maturity += timedelta(days=rng.randrange(1, 120))
         freq = rng.choice([1, 2, 2, 2, 4, 12, 0])
         coupon = 0 if freq == 0 else rng.randrange(0, 1500) / 10000
         row: dict[str, Any] = {

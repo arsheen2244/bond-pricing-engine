@@ -22,11 +22,9 @@ def test_round_trip_yield_price_yield(bs, y):
     ts, settle = bs
     pi = pricing_input(ts, settle)
     assume(pi.amounts and max(pi.times) > 0)
-    # oracle: exact round trip
     clean = oracle.clean_price(pi, y)
     assume(clean + oracle.dec(pi.accrued) > 0)
     assert abs(oracle.yield_from_clean(pi, clean) - y) < Decimal("1e-30")
-    # fast engine: y -> P -> y within 1e-10 and P -> y -> P within 1e-9
     b = fast.pack([pi])
     p = fast.analytics(b, np.array([float(y)]))["clean"]
     y2 = solve_yield(b, p).yield_[0]
@@ -70,7 +68,7 @@ def test_duration_and_convexity_match_finite_differences(bs, y):
 def test_cash_flow_sums(ts):
     st_ = build_structure(ts)
     principal = sum(p.principal for p in st_.periods)
-    assert principal == 100 * (ts.redemption / 100)  # bullet: full redemption at maturity
+    assert principal == 100 * (ts.redemption / 100)
     for p in st_.periods:
         assert p.coupon >= 0
         if p.rate == 0:

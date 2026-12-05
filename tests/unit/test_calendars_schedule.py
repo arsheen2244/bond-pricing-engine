@@ -27,10 +27,10 @@ def test_us_holidays_2024():
 
 def test_us_observed_rules():
     us = get_calendar("US")
-    assert D(2021, 7, 5) in us.holidays(2021)  # 4-Jul-2021 Sunday -> Monday
-    assert D(2020, 7, 3) in us.holidays(2020)  # 4-Jul-2020 Saturday -> Friday
-    assert D(2021, 12, 31) not in us.holidays(2021)  # Saturday New Year not moved back
-    assert D(2021, 6, 18) not in us.holidays(2021)  # Juneteenth only from 2022
+    assert D(2021, 7, 5) in us.holidays(2021)
+    assert D(2020, 7, 3) in us.holidays(2020)
+    assert D(2021, 12, 31) not in us.holidays(2021)
+    assert D(2021, 6, 18) not in us.holidays(2021)
 
 
 def test_india_fixed_holidays():
@@ -41,7 +41,7 @@ def test_india_fixed_holidays():
 
 def test_business_day_conventions():
     cal = Calendar()
-    sat = D(2024, 8, 31)  # Saturday, month end
+    sat = D(2024, 8, 31)
     assert cal.adjust(sat, BusinessDay.FOLLOWING) == D(2024, 9, 2)
     assert cal.adjust(sat, BusinessDay.MODIFIED_FOLLOWING) == D(2024, 8, 30)
     assert cal.adjust(sat, BusinessDay.PRECEDING) == D(2024, 8, 30)
@@ -51,8 +51,8 @@ def test_business_day_conventions():
 
 def test_settlement_t_plus_n():
     us = get_calendar("US")
-    assert us.advance(D(2024, 7, 3), 1) == D(2024, 7, 5)  # skips 4-Jul
-    assert us.advance(D(2024, 3, 28), 1) == D(2024, 4, 1)  # skips Good Friday + weekend
+    assert us.advance(D(2024, 7, 3), 1) == D(2024, 7, 5)
+    assert us.advance(D(2024, 3, 28), 1) == D(2024, 4, 1)
     assert us.advance(D(2024, 3, 30), 0) == D(2024, 4, 1)
 
 

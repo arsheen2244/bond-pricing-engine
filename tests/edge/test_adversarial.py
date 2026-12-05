@@ -76,8 +76,7 @@ def test_yield_at_or_below_minus_f_rejected():
 def test_one_day_stub():
     ts = TermSheet(D(2024, 1, 14), D(2026, 1, 15), Decimal("0.06"), 2, DayCount.ACT_ACT_ICMA)
     pi = pricing_input(ts, D(2024, 1, 14))
-    # first coupon: 1 day of a 184-day notional period (15-Jul-2023 -> 15-Jan-2024)
-    assert pi.amounts[0] == Fraction(3, 184)  # 100 * 6% / 2 * (1/184)
+    assert pi.amounts[0] == Fraction(3, 184)
     assert pi.times[0] == Fraction(1, 184)
 
 
@@ -95,11 +94,10 @@ def test_ex_coupon_negative_accrued_and_continuous_clean():
     ex = price(ts, D(2025, 7, 8), yield_=0.07)
     assert ex["ex_coupon"] and ex["accrued"] < 0
     assert ex["accrued"] == pytest.approx(-3.5 * 7 / 181, abs=1e-12)
-    assert abs(ex["clean"] - before["clean"]) < 0.01  # no jump in the clean price
+    assert abs(ex["clean"] - before["clean"]) < 0.01
 
 
 def test_thirty_e_zero_time_flow_yield_undefined():
-    # 30E/360: settle 30-Jan, maturity 31-Jan -> 0 day-count days to the final flow
     ts = TermSheet(D(2020, 1, 31), D(2025, 1, 31), Decimal("0.05"), 2, DayCount.THIRTY_E_360)
     pi = pricing_input(ts, D(2025, 1, 30))
     assert pi.times == (0,)

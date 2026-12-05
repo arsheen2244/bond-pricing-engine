@@ -51,7 +51,6 @@ def test_curve_hits_pillars_exactly_and_is_flat_outside(interp):
 def test_log_linear_has_piecewise_constant_forwards():
     c = ZeroCurve.from_pillars(PILLARS, Interp.LOG_LINEAR)
     with localcontext(CTX):
-        # forward between 2y and 5y: (z5*5 - z2*2)/3, constant at any two inner points
         fwd = (Decimal("0.069") * 5 - Decimal("0.066") * 2) / 3
         for a, b in ((Decimal("2.5"), Decimal("3")), (Decimal("3.7"), Decimal("4.9"))):
             f = (c.zero_rate(b) * b - c.zero_rate(a) * a) / (b - a)
@@ -64,7 +63,6 @@ def test_natural_spline_end_conditions_and_continuity():
     with localcontext(CTX):
         m = spline_second_derivatives(xs, ys)
         assert m[0] == 0 and m[-1] == 0
-        # first derivative is continuous at an inner knot (left and right difference quotients agree)
         h = Decimal("1e-20")
         k = xs[3]
         left = (interp_zero(xs, ys, m, Interp.CUBIC, k) - interp_zero(xs, ys, m, Interp.CUBIC, k - h)) / h
@@ -118,7 +116,7 @@ def test_zspread_property_fast_vs_oracle(bs, interp, s_true):
     clean = float(oracle_dirty(pi, c, repr(s_true))) - float(pi.accrued)
     assume(clean > 0.5)
     so = float(oracle_zspread(pi, c, repr(clean)))
-    assert abs(so - s_true) < 1e-9  # float clean price rounding bounds this
+    assert abs(so - s_true) < 1e-9
     assert abs(zspread(pi, c, clean) - so) < 1e-11
     assert abs(dirty_on_curve(pi, c, so) - float(oracle_dirty(pi, c, repr(so)))) < 1e-9
 
@@ -179,17 +177,20 @@ def test_demand_fit_recovers_true_elasticity_and_is_deterministic():
 def test_profit_maximizing_quote_is_lerner_rule():
     eps, c = -20.0, 100.0
     p_star = optimal_quote(eps, c)
-    profit = lambda p: (p - c) * p**eps  # noqa: E731
+
+    def profit(p):
+        return (p - c) * p**eps
+
     grid = np.linspace(100.5, 110, 20001)
     assert grid[np.argmax(profit(grid))] == pytest.approx(p_star, abs=1e-3)
-    assert optimal_quote(-0.8, c) is None  # inelastic demand: no finite optimum
+    assert optimal_quote(-0.8, c) is None
     assert optimal_quote(-1.0, c) is None
 
 
 def test_demand_fit_typed_errors():
     with pytest.raises(InvalidDemandData):
-        fit_demand([100.0] * 40, [1.0] * 40)  # identical prices
+        fit_demand([100.0] * 40, [1.0] * 40)
     with pytest.raises(InvalidDemandData):
-        fit_demand([100.0, 101.0], [1.0, 2.0])  # too few
+        fit_demand([100.0, 101.0], [1.0, 2.0])
     with pytest.raises(InvalidDemandData):
-        fit_demand(np.linspace(100, 102, 40), np.r_[np.ones(39), -1.0])  # non-positive quantity
+        fit_demand(np.linspace(100, 102, 40), np.r_[np.ones(39), -1.0])

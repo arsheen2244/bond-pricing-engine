@@ -26,7 +26,7 @@ class SolveResult:
     yield_: np.ndarray
     iterations: np.ndarray
     converged: np.ndarray
-    fallback: np.ndarray  # True where bisection was used
+    fallback: np.ndarray
 
 
 def solve_yield(b: Batch, clean: np.ndarray, max_iter: int = 50, tol: float = 4 * EPS) -> SolveResult:
@@ -78,8 +78,8 @@ def solve_log_rate(
 def _bisect(b: Batch, target: np.ndarray, mask: np.ndarray, iters: int = 200) -> np.ndarray:
     tmax = b.times.max(axis=0, initial=0.0)
     tmin = np.where(b.amounts > 0, b.times, np.inf).min(axis=0, initial=np.inf)
-    lo = -600.0 / np.maximum(tmax, 1e-12)  # keeps exp(-t L) <= e^600 (finite)
-    hi = 700.0 / np.clip(tmin, 1e-12, 1e300)  # first flow discounted by >= e^-700
+    lo = -600.0 / np.maximum(tmax, 1e-12)
+    hi = 700.0 / np.clip(tmin, 1e-12, 1e300)
     with np.errstate(over="ignore", invalid="ignore"):
         p_lo = _sums(b, lo, order=0)[0]
         p_hi = _sums(b, hi, order=0)[0]

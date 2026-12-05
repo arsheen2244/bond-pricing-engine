@@ -29,7 +29,7 @@ def test_price_from_yield_and_back():
 def test_trade_date_settles_t_plus_n():
     ts = {**TS, "settlement_days": 1}
     r = client.post("/price", json={"term_sheet": ts, "trade_date": "2025-08-14", "yield": 0.07}).json()
-    assert r["settlement"] == "2025-08-18"  # 15-Aug is an Indian holiday, then the weekend
+    assert r["settlement"] == "2025-08-18"
 
 
 @pytest.mark.parametrize(

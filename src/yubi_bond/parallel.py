@@ -45,7 +45,7 @@ def price_chunk(quotes: Sequence[Quote]) -> dict[str, np.ndarray | list[str]]:
     return out
 
 
-def _price_bucket(pis, rows, quotes, out, errors) -> None:  # noqa: ANN001
+def _price_bucket(pis, rows, quotes, out, errors) -> None:
     b = fast.pack(pis)
     sel = np.array(rows)
     ys = np.array([np.nan if quotes[i].yield_ is None else quotes[i].yield_ for i in rows])
@@ -70,7 +70,7 @@ def price_quotes(quotes: Sequence[Quote], workers: int = 1, chunk: int = CHUNK) 
         parts = [price_chunk(c) for c in chunks]
     else:
         with ProcessPoolExecutor(max_workers=workers) as ex:
-            parts = list(ex.map(price_chunk, chunks))  # map preserves submission order
+            parts = list(ex.map(price_chunk, chunks))
     if not parts:
         return {c: np.array([]) for c in [*RESULT_COLUMNS, "iterations"]} | {"error": []}
     merged: dict[str, np.ndarray | list] = {}
