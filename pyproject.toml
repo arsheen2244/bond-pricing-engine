@@ -1,0 +1,19 @@
+[project]
+name = "yubi-bond"
+version = "1.0.0"
+description = "Deterministic high-precision bond pricing engine (Yubi Challenge P1)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E741", "UP042"]  # UP042: keep (str, Enum) so values print plainly
