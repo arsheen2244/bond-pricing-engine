@@ -39,13 +39,13 @@ Measured on an Intel laptop CPU (Family 6 Model 140) with 8 logical CPUs and 15.
 
 | Metric | Result |
 |---|---|
-| Single bond, yield→price + Greeks | p50 8 us, p99 28 us (10k runs) |
-| Single bond, price→yield | p50 41 us, p99 129 us |
-| Batch price + Greeks | 480k / 592k / 680k bonds/s at 1e3 / 1e5 / 1e6 |
-| Batch yield solve + Greeks | about 80k bonds/s |
-| Vectorized vs naive Python loop | 13× |
-| Vectorized vs Decimal oracle | 275× |
-| End to end (term sheet → result) | about 920 bonds/s per core |
+| Single bond, yield→price + Greeks | p50 8 us, p99 23 us (10k runs) |
+| Single bond, price→yield | p50 24 us, p99 89 us |
+| Batch price + Greeks | 973k / 1.07M / 1.02M bonds/s at 1e3 / 1e5 / 1e6 |
+| Batch yield solve + Greeks | about 120k bonds/s |
+| Vectorized vs naive Python loop | 9× |
+| Vectorized vs Decimal oracle | 111× |
+| End to end (term sheet → result) | about 1,200 bonds/s per core |
 
 In the Linux container on the same machine, `make run` takes 72 s, and batch pricing reaches 1.77M bonds/s (yield solving 238k/s) at 1e6.
 
@@ -56,7 +56,7 @@ In the Linux container on the same machine, `make run` takes 72 s, and batch pri
 - **Yield-to-worst, not option-adjusted spread,** for callables; floating-rate notes are not implemented.
 - **Cubic zero splines** can wiggle forwards; log-linear is offered too.
 
-**What breaks first at 10× load:** the term sheet → cash flow stage (about 1k bonds/s per core), not the kernel (about 700k/s). Remedies:
+**What breaks first at 10× load:** the term sheet → cash flow stage (about 1.2k bonds/s per core), not the kernel (about 1M/s). Remedies:
 
 1. Cache cash flows across requests (settlement dates repeat).
 2. Move schedule generation to Rust or C++, or to NumPy `datetime64` vector arithmetic.
